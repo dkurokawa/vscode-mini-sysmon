@@ -1,0 +1,116 @@
+{
+  "name": "vscode-mini-sysmon",
+  "displayName": "Mini SysMon",
+  "description": "System metrics panel for VSCode - CPU, Memory, Disk, GPU monitoring in your editor",
+  "version": "0.1.0",
+  "publisher": "dkurokawa",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dkurokawa/vscode-mini-sysmon"
+  },
+  "bugs": {
+    "url": "https://github.com/dkurokawa/vscode-mini-sysmon/issues"
+  },
+  "homepage": "https://github.com/dkurokawa/vscode-mini-sysmon#readme",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "system-monitor",
+    "cpu",
+    "memory",
+    "gpu",
+    "metrics",
+    "sysmon",
+    "ollama"
+  ],
+  "activationEvents": [
+    "onView:minipanel.metricsView"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "minipanel",
+          "title": "mini-sysmon",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "minipanel": [
+        {
+          "type": "webview",
+          "id": "minipanel.metricsView",
+          "name": "mini-sysmon"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Mini SysMon",
+      "properties": {
+        "minipanel.updateInterval": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 1000,
+          "maximum": 60000,
+          "description": "Metrics update interval in milliseconds"
+        },
+        "minipanel.theme": {
+          "type": "string",
+          "default": "default",
+          "enum": [
+            "default",
+            "minimal",
+            "vscode"
+          ],
+          "enumDescriptions": [
+            "Dark gradient with green accents",
+            "Flat black, minimal decorations",
+            "Follows your VSCode color theme"
+          ],
+          "description": "Visual theme for the metrics panel"
+        },
+        "minipanel.customThemePath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to a custom CSS theme file (loaded after built-in theme)"
+        },
+        "minipanel.enableGpu": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable GPU metrics collection"
+        },
+        "minipanel.enableOllama": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Ollama LLM status polling"
+        },
+        "minipanel.processBreakdownCount": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Number of top processes shown in memory overlay"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0"
+  }
+}
