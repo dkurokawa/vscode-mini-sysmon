@@ -1,0 +1,416 @@
+/* MiniPanel Default Theme - Dark gradient with green accents */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1e 100%);
+  color: #e0e0e0;
+  padding: 12px;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.minipanel {
+  width: 100%;
+}
+
+/* ===== Header ===== */
+.mp-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mp-header__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mp-header__status {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* ===== Metrics Container ===== */
+.mp-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Responsive: horizontal layout when wide enough */
+@media (min-width: 600px) {
+  .mp-metrics {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .mp-metric {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 200px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .mp-metric {
+    flex: 1 1 calc(25% - 6px);
+  }
+}
+
+/* ===== Metric Card ===== */
+.mp-metric {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mp-metric--has-overlay {
+  position: relative;
+}
+
+.mp-metric--hidden {
+  display: none !important;
+}
+
+.mp-metric--warning {
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.mp-metric--critical {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* ===== Metric Header ===== */
+.mp-metric__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mp-metric__label {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.mp-metric__value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* ===== Progress Bar ===== */
+.mp-metric__bar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.mp-metric__bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+}
+
+.mp-metric--warning .mp-metric__bar-fill {
+  background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+}
+
+.mp-metric--critical .mp-metric__bar-fill {
+  background: linear-gradient(90deg, #f87171 0%, #ef4444 100%);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+}
+
+/* Stacked bar (memory) */
+.mp-metric__bar--stacked {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+}
+
+.mp-bar-seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+/* ===== Overlay (positioned over metric card) ===== */
+.mp-metric__overlay {
+  position: absolute;
+  top: 40%;
+  left: 49%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ===== CPU Cores Grid ===== */
+.mp-cpu-cores {
+  width: 55%;
+  height: 55%;
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+.mp-cpu-core {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.mp-cpu-core__bar {
+  flex: 1;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.mp-cpu-core__fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 2px;
+  transition: height 0.5s ease;
+}
+
+.mp-cpu-core__val {
+  font-size: 6px;
+  margin-top: 1px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+/* ===== Breakdown (process list overlay) ===== */
+.mp-breakdown {
+  width: 55%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 8px;
+  opacity: 0.8;
+}
+
+.mp-proc {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-proc__name {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.mp-proc__name span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-proc__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mp-proc__value {
+  flex-shrink: 0;
+}
+
+/* ===== Tooltip ===== */
+.mp-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 15, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 8px;
+  width: 220px;
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+
+.mp-tooltip::-webkit-scrollbar {
+  width: 3px;
+}
+
+.mp-tooltip::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+.mp-metric--has-overlay:hover .mp-tooltip {
+  display: block;
+}
+
+.mp-tooltip__header {
+  font-size: 9px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+}
+
+.mp-tooltip__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1px 0;
+}
+
+.mp-tooltip__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mp-tooltip__name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-tooltip__stats {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.mp-tooltip__mb {
+  width: 42px;
+  text-align: right;
+}
+
+.mp-tooltip__pct {
+  width: 28px;
+  text-align: right;
+}
+
+/* ===== Compact View ===== */
+.mp-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.mp-compact__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mp-compact__label {
+  width: 36px;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.mp-compact__bar {
+  flex: 1;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mp-compact__bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.mp-compact__value {
+  width: 40px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Footer ===== */
+.mp-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  opacity: 0.4;
+  margin-top: 8px;
+}
+
+.mp-toggle {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e0e0e0;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 1px 6px;
+  border-radius: 3px;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.mp-toggle:hover {
+  opacity: 1;
+}
+
+/* ===== Pulse Animation ===== */
+.mp-pulse {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #4ade80;
+  border-radius: 50%;
+  animation: mp-pulse 2s infinite;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+@keyframes mp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}

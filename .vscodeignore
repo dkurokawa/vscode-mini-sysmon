@@ -1,0 +1,12 @@
+.vscode/**
+src/**
+tsconfig.json
+**/*.map
+node_modules/**
+.git/**
+.gitignore
+CONTRIBUTING.md
+CHANGELOG.md
+README-JP.md
+ss.png
+media/icon-source.svg
