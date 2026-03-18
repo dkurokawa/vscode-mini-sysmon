@@ -165,23 +165,36 @@ export class MiniPanelProvider implements vscode.WebviewViewProvider {
     <div class="mp-compact" style="display:none">
       <div class="mp-compact__row" id="mpc-cpu">
         <span class="mp-compact__label">CPU</span>
-        <div class="mp-compact__bar"><div class="mp-compact__bar-fill" data-color="green"></div></div>
-        <span class="mp-compact__value">0%</span>
+        <div class="mp-compact__bar">
+          <div class="mp-compact__bar-fill" data-color="green"></div>
+          <span class="mp-compact__bar-inner-left"><span class="mp-compact__bar-pct"></span><span class="mp-compact__bar-val"></span></span>
+          <span class="mp-compact__bar-inner-right"></span>
+        </div>
       </div>
       <div class="mp-compact__row" id="mpc-gpu" style="display:none">
         <span class="mp-compact__label">GPU</span>
-        <div class="mp-compact__bar"><div class="mp-compact__bar-fill" data-color="cyan"></div></div>
-        <span class="mp-compact__value">0%</span>
+        <div class="mp-compact__bar">
+          <div class="mp-compact__bar-fill" data-color="cyan"></div>
+          <span class="mp-compact__bar-inner-left"><span class="mp-compact__bar-pct"></span><span class="mp-compact__bar-val"></span></span>
+          <span class="mp-compact__bar-inner-right"></span>
+        </div>
       </div>
       <div class="mp-compact__row" id="mpc-mem">
         <span class="mp-compact__label">MEM</span>
-        <div class="mp-compact__bar"><div class="mp-compact__bar-fill" data-color="cyan"></div></div>
-        <span class="mp-compact__value">0%</span>
+        <div class="mp-compact__bar">
+          <div class="mp-compact__bar-fill" data-color="cyan"></div>
+          <div class="mp-compact__bar-fill mp-compact__bar-cache" data-color="cyan"></div>
+          <span class="mp-compact__bar-inner-left"><span class="mp-compact__bar-pct"></span><span class="mp-compact__bar-val"></span></span>
+          <span class="mp-compact__bar-inner-right"></span>
+        </div>
       </div>
       <div class="mp-compact__row" id="mpc-disk">
         <span class="mp-compact__label">DISK</span>
-        <div class="mp-compact__bar"><div class="mp-compact__bar-fill" data-color="amber"></div></div>
-        <span class="mp-compact__value">0%</span>
+        <div class="mp-compact__bar">
+          <div class="mp-compact__bar-fill" data-color="amber"></div>
+          <span class="mp-compact__bar-inner-left"><span class="mp-compact__bar-pct"></span><span class="mp-compact__bar-val"></span></span>
+          <span class="mp-compact__bar-inner-right"></span>
+        </div>
       </div>
     </div>
 

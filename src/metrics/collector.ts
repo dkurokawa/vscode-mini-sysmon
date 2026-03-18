@@ -72,10 +72,10 @@ export class MetricsCollector {
   private async collect(): Promise<void> {
     try {
       const cpuData = getCpuUsage();
-      const [memory, disk, gpu, ollama] = await Promise.all([
+      const [memory, disk, gpuResult, ollama] = await Promise.all([
         getMemoryUsage(),
         getDiskUsage(),
-        this.enableGpu ? getGpuUsage() : null,
+        this.enableGpu ? getGpuUsage() : { usage: null, vramGB: null, vramUsedMB: null },
         this.enableOllama ? getOllamaStatus() : null,
       ]);
 
@@ -86,7 +86,9 @@ export class MetricsCollector {
         cpuTop: getCpuTopProcesses(),
         memory,
         disk,
-        gpu,
+        gpu: gpuResult.usage,
+        gpuVramGB: gpuResult.vramGB,
+        gpuVramUsedMB: gpuResult.vramUsedMB,
         uptime: os.uptime() * 1000,
         loadAvg: platform === 'win32' ? null : os.loadavg() as [number, number, number],
         ollama,

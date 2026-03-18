@@ -350,25 +350,56 @@ body {
 
 .mp-compact__bar {
   flex: 1;
-  height: 12px;
+  height: 20px;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 6px;
   overflow: hidden;
+  position: relative;
+  display: flex;
 }
 
 .mp-compact__bar-fill {
   height: 100%;
-  border-radius: 6px;
   transition: width 0.3s ease;
 }
 
-.mp-compact__value {
-  width: 40px;
-  text-align: right;
-  font-size: 14px;
-  font-weight: 700;
-  flex-shrink: 0;
+.mp-compact__bar-fill:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.mp-compact__bar-cache {
+  border-radius: 0;
+}
+
+.mp-compact__bar-inner-left,
+.mp-compact__bar-inner-right {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.mp-compact__bar-inner-left {
+  left: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.mp-compact__bar-pct {
+  display: inline-block;
+  width: 4ch;
+  text-align: right;
+}
+
+.mp-compact__bar-inner-right {
+  right: 6px;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 /* ===== Footer ===== */

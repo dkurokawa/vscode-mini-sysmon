@@ -2,7 +2,7 @@
   "name": "vscode-mini-sysmon",
   "displayName": "Mini SysMon",
   "description": "System metrics panel for VSCode - CPU, Memory, Disk, GPU monitoring in your editor",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "dkurokawa",
   "license": "MIT",
   "repository": {

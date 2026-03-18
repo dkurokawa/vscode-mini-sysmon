@@ -27,7 +27,7 @@
   const COMPACT_COLORS = {
     cpu: { gradient: 'linear-gradient(90deg, #4ade80, #22c55e)', solid: '#4ade80' },
     gpu: { gradient: 'linear-gradient(90deg, #22d3ee, #06b6d4)', solid: '#22d3ee' },
-    mem: { gradient: 'linear-gradient(90deg, #fbbf24, #f59e0b)', solid: '#fbbf24' },
+    mem: { gradient: 'linear-gradient(90deg, #fbbf24, #f59e0b)', solid: '#fbbf24', cache: '#b8860b' },
     disk: { gradient: 'linear-gradient(90deg, #a78bfa, #8b5cf6)', solid: '#a78bfa' },
   };
 
@@ -165,30 +165,65 @@
 
   // ===== Compact view update =====
 
-  function updateCompactRow(id, percent, colorKey) {
+  function formatMB(mb) {
+    if (mb >= 1024) { return (mb / 1024).toFixed(1) + 'G'; }
+    return Math.round(mb) + 'M';
+  }
+
+  function updateCompactRow(id, percent, colorKey, pctText, valText, rightText) {
     var row = document.getElementById(id);
     if (!row) { return; }
-    var fill = row.querySelector('.mp-compact__bar-fill');
-    var value = row.querySelector('.mp-compact__value');
+    var fill = row.querySelector('.mp-compact__bar-fill:not(.mp-compact__bar-cache)');
     var colors = COMPACT_COLORS[colorKey];
     if (fill) {
       fill.style.width = Math.round(percent) + '%';
       fill.style.background = colors.gradient;
       fill.style.boxShadow = '0 0 8px ' + colors.solid + '60';
     }
-    if (value) {
-      value.textContent = Math.round(percent) + '%';
-      value.style.color = colors.solid;
-    }
+    // Inner labels: pct (fixed width) + val
+    var pctEl = row.querySelector('.mp-compact__bar-pct');
+    var valEl = row.querySelector('.mp-compact__bar-val');
+    var innerRight = row.querySelector('.mp-compact__bar-inner-right');
+    if (pctEl) { pctEl.textContent = pctText || ''; }
+    if (valEl) { valEl.textContent = valText || ''; }
+    if (innerRight) { innerRight.textContent = rightText || ''; }
     // Label color
     var label = row.querySelector('.mp-compact__label');
     if (label) { label.style.color = colors.solid; }
   }
 
   function updateCompact(data) {
-    updateCompactRow('mpc-cpu', data.cpu, 'cpu');
-    updateCompactRow('mpc-mem', data.memory.percent, 'mem');
-    updateCompactRow('mpc-disk', data.disk.percent, 'disk');
+    // CPU: total load across all cores (htop style)
+    var nCores = data.cpuCores ? data.cpuCores.length : 1;
+    var cpuTotal = Math.round(data.cpu * nCores / 100);
+    var cpuMax = nCores * 100;
+    updateCompactRow('mpc-cpu', data.cpu, 'cpu',
+      cpuTotal + '%', '', cpuMax + '%');
+
+    // MEM: used + cached segments
+    var mem = data.memory;
+    var usedPct = mem.totalMB > 0 ? (mem.usedMB / mem.totalMB) * 100 : mem.percent;
+    var cachedPct = mem.totalMB > 0 ? (mem.cachedMB / mem.totalMB) * 100 : 0;
+    updateCompactRow('mpc-mem', usedPct, 'mem',
+      Math.round(usedPct) + '%', formatMB(mem.usedMB), formatMB(mem.totalMB));
+    // Cache segment
+    var memRow = document.getElementById('mpc-mem');
+    if (memRow) {
+      var cacheFill = memRow.querySelector('.mp-compact__bar-cache');
+      if (cacheFill && mem.cachedMB > 0) {
+        cacheFill.style.width = Math.round(cachedPct) + '%';
+        cacheFill.style.background = COMPACT_COLORS.mem.cache;
+        cacheFill.style.opacity = '0.5';
+        cacheFill.style.display = '';
+      } else if (cacheFill) {
+        cacheFill.style.display = 'none';
+      }
+    }
+
+    // DISK: left=used, right=total
+    var disk = data.disk;
+    updateCompactRow('mpc-disk', disk.percent, 'disk',
+      Math.round(disk.percent) + '%', disk.used, disk.total);
 
     // GPU row visibility
     var gpuRow = document.getElementById('mpc-gpu');
@@ -197,7 +232,15 @@
         gpuRow.style.display = 'none';
       } else {
         gpuRow.style.display = '';
-        updateCompactRow('mpc-gpu', data.gpu || 0, 'gpu');
+        var gpuPct = Math.round(data.gpu || 0) + '%';
+        var gpuVal = data.gpuVramUsedMB != null ? formatMB(data.gpuVramUsedMB) : '';
+        var gpuRight = '';
+        if (data.gpuVramGB) {
+          gpuRight = data.platform === 'darwin'
+            ? 'shared ' + data.gpuVramGB + 'G'
+            : data.gpuVramGB + 'G';
+        }
+        updateCompactRow('mpc-gpu', data.gpu || 0, 'gpu', gpuPct, gpuVal, gpuRight);
       }
     }
 

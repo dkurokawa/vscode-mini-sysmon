@@ -17,6 +17,8 @@ export interface MemoryProcessInfo {
 export interface MemoryInfo {
   percent: number;
   totalMB: number;
+  usedMB: number;
+  cachedMB: number;
   top: MemoryProcessInfo[];
   all: MemoryProcessInfo[];
   etc: { mb: number; percent: number };
@@ -50,6 +52,8 @@ export interface SystemMetrics {
   memory: MemoryInfo;
   disk: DiskInfo;
   gpu: number | null;
+  gpuVramGB: number | null;
+  gpuVramUsedMB: number | null;
   uptime: number;
   loadAvg: [number, number, number] | null;
   ollama: OllamaStatus | null;

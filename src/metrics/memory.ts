@@ -15,7 +15,7 @@ export function getMemoryUsage(): MemoryInfo {
     }
   } catch (e) {
     console.error('[MiniPanel] Memory error:', e);
-    return { percent: 0, totalMB: 0, top: [], all: [], etc: { mb: 0, percent: 0 } };
+    return { percent: 0, totalMB: 0, usedMB: 0, cachedMB: 0, top: [], all: [], etc: { mb: 0, percent: 0 } };
   }
 }
 
@@ -26,18 +26,22 @@ function getMemoryDarwin(): MemoryInfo {
 
   // Get actual memory usage via vm_stat
   const vmOutput = execSync('vm_stat', { timeout: 3000 }).toString();
-  let free = 0, active = 0, wired = 0;
+  let free = 0, active = 0, wired = 0, inactive = 0, purgeable = 0, compressor = 0;
   for (const line of vmOutput.split('\n')) {
     const val = line.match(/:\s+(\d+)/);
     if (!val) { continue; }
     if (line.includes('Pages free')) { free = parseInt(val[1]); }
     else if (line.includes('Pages active')) { active = parseInt(val[1]); }
     else if (line.includes('Pages wired down')) { wired = parseInt(val[1]); }
+    else if (line.includes('Pages inactive')) { inactive = parseInt(val[1]); }
+    else if (line.includes('Pages purgeable')) { purgeable = parseInt(val[1]); }
+    else if (line.includes('Pages occupied by compressor')) { compressor = parseInt(val[1]); }
   }
   // Extract page size from vm_stat header (e.g. M4 Pro = 16384)
   const pageSizeMatch = vmOutput.match(/page size of (\d+) bytes/);
   const pageSize = pageSizeMatch ? parseInt(pageSizeMatch[1]) : 16384;
   const usedMB = (active + wired) * pageSize / (1024 * 1024);
+  const cachedMB = (inactive + purgeable + compressor) * pageSize / (1024 * 1024);
   const actualPercent = (usedMB / totalMB) * 100;
 
   // Per-process RSS
@@ -47,6 +51,8 @@ function getMemoryDarwin(): MemoryInfo {
   return {
     percent: actualPercent,
     totalMB: Math.round(totalMB),
+    usedMB: Math.round(usedMB),
+    cachedMB: Math.round(cachedMB),
     top: top30.slice(0, 2),
     all: top30,
     etc: { mb: etcMB, percent: etcPercent },
@@ -57,17 +63,22 @@ function getMemoryDarwin(): MemoryInfo {
 function getMemoryLinux(): MemoryInfo {
   const totalMB = os.totalmem() / (1024 * 1024);
 
-  // Read MemAvailable from /proc/meminfo (more accurate than os.freemem())
+  // Read MemAvailable + Cached + Buffers from /proc/meminfo
   let usedMB: number;
+  let cachedMB = 0;
   try {
     const meminfo = execSync('cat /proc/meminfo', { timeout: 3000 }).toString();
     const availMatch = meminfo.match(/MemAvailable:\s+(\d+)/);
+    const cachedMatch = meminfo.match(/^Cached:\s+(\d+)/m);
+    const buffersMatch = meminfo.match(/^Buffers:\s+(\d+)/m);
     if (availMatch) {
       const availKB = parseInt(availMatch[1]);
       usedMB = totalMB - (availKB / 1024);
     } else {
       usedMB = (os.totalmem() - os.freemem()) / (1024 * 1024);
     }
+    const cachedKB = (cachedMatch ? parseInt(cachedMatch[1]) : 0) + (buffersMatch ? parseInt(buffersMatch[1]) : 0);
+    cachedMB = cachedKB / 1024;
   } catch {
     usedMB = (os.totalmem() - os.freemem()) / (1024 * 1024);
   }
@@ -105,6 +116,8 @@ function getMemoryLinux(): MemoryInfo {
     return {
       percent: actualPercent,
       totalMB: Math.round(totalMB),
+      usedMB: Math.round(usedMB),
+      cachedMB: Math.round(cachedMB),
       top: top30.slice(0, 2),
       all: top30,
       etc: { mb: etcMB, percent: etcMB / totalMB * 100 },
@@ -114,6 +127,8 @@ function getMemoryLinux(): MemoryInfo {
   return {
     percent: actualPercent,
     totalMB: Math.round(totalMB),
+    usedMB: Math.round(usedMB),
+    cachedMB: Math.round(cachedMB),
     top: [],
     all: [],
     etc: { mb: Math.round(usedMB), percent: actualPercent },
@@ -157,6 +172,8 @@ function getMemoryWindows(): MemoryInfo {
   return {
     percent: actualPercent,
     totalMB: Math.round(totalMB),
+    usedMB: Math.round(usedMB),
+    cachedMB: 0,
     top: top30.slice(0, 2),
     all: top30,
     etc: { mb: etcMB, percent: etcMB / totalMB * 100 },
