@@ -1,5 +1,5 @@
 import * as os from 'os';
-import { getCpuUsage, getCpuTopProcesses, getChipName, startPowerMetricsSampler, stopPowerMetricsSampler } from './cpu';
+import { getCpuUsage, getChipName, startPowerMetricsSampler, stopPowerMetricsSampler } from './cpu';
 import { getMemoryUsage } from './memory';
 import { getDiskUsage } from './disk';
 import { getGpuUsage } from './gpu';
@@ -32,9 +32,9 @@ export class MetricsCollector {
     // Start macOS powermetrics sampler
     startPowerMetricsSampler();
 
-    // Cache chip name (static value, only fetched once)
+    // Cache chip name (static value, fetched once, off the hot path)
     if (!this.chipNameCache) {
-      this.chipNameCache = getChipName();
+      void getChipName().then((name) => { this.chipNameCache = name; });
     }
 
     // Collect once immediately
@@ -83,7 +83,6 @@ export class MetricsCollector {
       const metrics: SystemMetrics = {
         cpu: cpuData.total,
         cpuCores: cpuData.cores,
-        cpuTop: getCpuTopProcesses(),
         memory,
         disk,
         gpu: gpuResult.usage,

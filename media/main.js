@@ -250,9 +250,6 @@
   // ===== Main update logic (detailed view) =====
 
   function updateDetailed(data) {
-    // Chip name
-    setText('mp-chip-name', data.chipName || '--');
-
     // CPU
     setText('mp-cpu-value', Math.round(data.cpu) + '%');
     setBarWidth('mp-cpu-bar', data.cpu);
@@ -385,15 +382,6 @@
       ]);
     }
 
-    // Uptime
-    var uptimeEl = document.getElementById('mp-uptime');
-    if (uptimeEl) {
-      uptimeEl.textContent = '';
-      var pulse = el('span', 'mp-pulse');
-      uptimeEl.appendChild(pulse);
-      uptimeEl.appendChild(document.createTextNode(formatUptime(data.uptime)));
-    }
-
     // Last update timestamp
     setText('mp-last-update', new Date().toLocaleTimeString());
 
@@ -405,7 +393,21 @@
 
   // ===== Dispatch to current view =====
 
+  function updateHeader(data) {
+    // Chip name (shared across views)
+    setText('mp-chip-name', data.chipName || '--');
+    // Uptime with pulse indicator
+    var uptimeEl = document.getElementById('mp-uptime');
+    if (uptimeEl) {
+      uptimeEl.textContent = '';
+      var pulse = el('span', 'mp-pulse');
+      uptimeEl.appendChild(pulse);
+      uptimeEl.appendChild(document.createTextNode(formatUptime(data.uptime)));
+    }
+  }
+
   function updateDashboard(data) {
+    updateHeader(data);
     if (viewMode === 'compact') {
       updateCompact(data);
     } else {

@@ -27,7 +27,7 @@ Visual Studio Code 用の軽量システムメトリクスパネル。CPU、メ�
 npm install
 npm run compile
 npx @vscode/vsce package
-code --install-extension vscode-mini-sysmon-0.1.0.vsix
+code --install-extension vscode-mini-sysmon-0.2.1.vsix
 ```
 
 ### マーケットプレイスから

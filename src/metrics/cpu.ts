@@ -1,6 +1,7 @@
 import * as os from 'os';
-import { execSync, exec } from 'child_process';
-import type { CpuCoreUsage, CpuTopProcess } from './types';
+import { exec } from 'child_process';
+import { run } from './exec';
+import type { CpuCoreUsage } from './types';
 
 let prevCpuTimes: os.CpuInfo[] | null = null;
 
@@ -9,7 +10,7 @@ let powerMetricsCores: CpuCoreUsage[] = [];
 let powerMetricsSampler: ReturnType<typeof setInterval> | null = null;
 let powerMetricsUnavailable = false;
 
-/** Get CPU usage via os.cpus() delta calculation (cross-platform) */
+/** Get CPU usage via os.cpus() delta calculation (cross-platform, non-blocking) */
 export function getCpuUsage(): { total: number; cores: CpuCoreUsage[] } {
   const cpus = os.cpus();
 
@@ -77,16 +78,7 @@ export function startPowerMetricsSampler(): void {
           return;
         }
         failCount = 0;
-        const cores: CpuCoreUsage[] = [];
-        for (const line of stdout.split('\n')) {
-          const m = line.match(/^CPU (\d+) active residency:\s+([\d.]+)%/);
-          if (m) {
-            cores.push({ core: parseInt(m[1]), usage: parseFloat(m[2]) });
-          }
-        }
-        if (cores.length > 0) {
-          powerMetricsCores = cores;
-        }
+        powerMetricsCores = parsePowerMetrics(stdout);
       }
     );
   }
@@ -103,72 +95,32 @@ export function stopPowerMetricsSampler(): void {
   }
 }
 
-/** Get top 8 processes by CPU usage */
-export function getCpuTopProcesses(): CpuTopProcess[] {
-  const platform = os.platform();
-  try {
-    if (platform === 'win32') {
-      return getCpuTopWindows();
+/** Parse per-core active residency from `powermetrics --samplers cpu_power`. */
+export function parsePowerMetrics(stdout: string): CpuCoreUsage[] {
+  const cores: CpuCoreUsage[] = [];
+  for (const line of stdout.split('\n')) {
+    const m = line.match(/^CPU (\d+) active residency:\s+([\d.]+)%/);
+    if (m) {
+      cores.push({ core: parseInt(m[1]), usage: parseFloat(m[2]) });
     }
-    // macOS / Linux
-    const output = execSync('ps -Arcww -o %cpu,comm 2>/dev/null | head -9', {
-      timeout: 5000,
-    }).toString();
-    const lines = output.trim().split('\n').slice(1);
-    const procMap: Record<string, number> = {};
-    for (const line of lines) {
-      const m = line.trim().match(/^([\d.]+)\s+(.+)$/);
-      if (m) {
-        const cpu = parseFloat(m[1]);
-        const name = m[2].trim();
-        procMap[name] = (procMap[name] || 0) + cpu;
-      }
-    }
-    return Object.entries(procMap)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([name, cpu]) => ({ name, cpu: Math.round(cpu * 10) / 10 }));
-  } catch {
-    return [];
   }
+  return cores.length > 0 ? cores : powerMetricsCores;
 }
 
-function getCpuTopWindows(): CpuTopProcess[] {
-  try {
-    const output = execSync(
-      'wmic path win32_perfformatteddata_perfproc_process get Name,PercentProcessorTime /format:csv 2>nul',
-      { timeout: 5000 }
-    ).toString();
-    const lines = output.trim().split('\n').filter(l => l.trim());
-    const procs: CpuTopProcess[] = [];
-    for (const line of lines.slice(1)) {
-      const parts = line.trim().split(',');
-      if (parts.length >= 3) {
-        const name = parts[1];
-        const cpu = parseFloat(parts[2]) || 0;
-        if (name && name !== '_Total' && name !== 'Idle' && cpu > 0) {
-          procs.push({ name, cpu });
-        }
-      }
-    }
-    return procs.sort((a, b) => b.cpu - a.cpu).slice(0, 8);
-  } catch {
-    return [];
-  }
-}
-
-/** Get the CPU/chip model name */
-export function getChipName(): string {
+/** Get the CPU/chip model name (async; called once and cached by the collector) */
+export async function getChipName(): Promise<string> {
   const platform = os.platform();
   try {
     if (platform === 'darwin') {
-      const output = execSync('sysctl -n machdep.cpu.brand_string 2>/dev/null', { timeout: 3000 }).toString().trim();
+      const output = (await run('sysctl', ['-n', 'machdep.cpu.brand_string'], 3000)).trim();
       if (output) { return output; }
     } else if (platform === 'linux') {
-      const output = execSync("grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2", { timeout: 3000 }).toString().trim();
-      if (output) { return output; }
+      // Read /proc/cpuinfo directly instead of shelling out to grep/cut.
+      const output = await run('cat', ['/proc/cpuinfo'], 3000);
+      const m = output.match(/^model name\s*:\s*(.+)$/m);
+      if (m) { return m[1].trim(); }
     } else if (platform === 'win32') {
-      const output = execSync('wmic cpu get Name /format:value 2>nul', { timeout: 3000 }).toString();
+      const output = await run('wmic', ['cpu', 'get', 'Name', '/format:value'], 3000);
       const m = output.match(/Name=(.+)/);
       if (m) { return m[1].trim(); }
     }
