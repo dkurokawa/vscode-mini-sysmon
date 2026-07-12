@@ -3,11 +3,6 @@ export interface CpuCoreUsage {
   usage: number;
 }
 
-export interface CpuTopProcess {
-  name: string;
-  cpu: number;
-}
-
 export interface MemoryProcessInfo {
   name: string;
   mb: number;
@@ -48,7 +43,6 @@ export interface OllamaStatus {
 export interface SystemMetrics {
   cpu: number;
   cpuCores: CpuCoreUsage[];
-  cpuTop: CpuTopProcess[];
   memory: MemoryInfo;
   disk: DiskInfo;
   gpu: number | null;

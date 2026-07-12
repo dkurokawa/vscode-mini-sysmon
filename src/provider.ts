@@ -108,6 +108,12 @@ export class MiniPanelProvider implements vscode.WebviewViewProvider {
 </head>
 <body>
   <div class="minipanel">
+    <!-- Header: chip name + uptime -->
+    <div class="mp-header">
+      <span class="mp-header__title" id="mp-chip-name">--</span>
+      <span class="mp-header__status" id="mp-uptime"></span>
+    </div>
+
     <!-- Detailed view -->
     <div class="mp-detailed">
       <div class="mp-metrics">

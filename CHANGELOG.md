@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.2.1]
+
+### Changed
+
+- Metrics collection is now fully asynchronous — replaced blocking `execSync`
+  calls (memory/disk/cpu/gpu) with non-blocking `execFile`, so the extension
+  host event loop no longer stalls on every 5-second collection tick.
+- Extracted the regex output parsers into pure functions and added unit tests
+  (vitest) with fixtures captured from real command output.
+- Deduplicated the per-process memory breakdown logic that was copy-pasted
+  across the macOS/Linux/Windows paths into a single `buildBreakdown` helper.
+
+### Fixed
+
+- Restored the header (chip name + uptime) that the webview HTML had dropped,
+  so the values the frontend was already computing now render again.
+- Stopped collecting the top-CPU-process list every tick — it was never
+  rendered and spawned an extra `ps` subprocess on each update.
+- Disk I/O read speed is now reported on macOS only; the fixed `iostat` column
+  index produced wrong numbers on Linux (different output format).
+
+### Added
+
+- GitHub Actions CI (compile + tests on Node 18/20).
+
+## [0.2.0]
+
+### Added
+
+- Compact view with inline metrics and memory cache display.
+
 ## [0.1.0] - 2026-02-25
 
 ### Added

@@ -2,7 +2,7 @@
   "name": "vscode-mini-sysmon",
   "displayName": "Mini SysMon",
   "description": "System metrics panel for VSCode - CPU, Memory, Disk, GPU monitoring in your editor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "dkurokawa",
   "license": "MIT",
   "repository": {
@@ -119,11 +119,14 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./",
+    "typecheck": "tsc -p ./ --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "@types/vscode": "^1.85.0",
     "@types/node": "^20.0.0",
-    "typescript": "^5.3.0"
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0",
+    "vitest": "^2.1.9"
   }
 }

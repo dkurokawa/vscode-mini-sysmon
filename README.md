@@ -1,5 +1,8 @@
 # Mini SysMon
 
+[![CI](https://github.com/dkurokawa/vscode-mini-sysmon/actions/workflows/ci.yml/badge.svg)](https://github.com/dkurokawa/vscode-mini-sysmon/actions/workflows/ci.yml)
+[![Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/dkurokawa.vscode-mini-sysmon)](https://marketplace.visualstudio.com/items?itemName=dkurokawa.vscode-mini-sysmon)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/dkurokawa.vscode-mini-sysmon)](https://marketplace.visualstudio.com/items?itemName=dkurokawa.vscode-mini-sysmon)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![VSCode](https://img.shields.io/badge/VSCode-%3E%3D1.85.0-blue.svg)](https://code.visualstudio.com/)
 
@@ -27,12 +30,16 @@ A lightweight system metrics panel for Visual Studio Code. Monitor CPU, memory, 
 npm install
 npm run compile
 npx @vscode/vsce package
-code --install-extension vscode-mini-sysmon-0.1.0.vsix
+code --install-extension vscode-mini-sysmon-0.2.1.vsix
 ```
 
 ### From Marketplace
 
-Coming soon.
+Install [**Mini SysMon**](https://marketplace.visualstudio.com/items?itemName=dkurokawa.vscode-mini-sysmon) from the VSCode Marketplace, or from the command line:
+
+```bash
+code --install-extension dkurokawa.vscode-mini-sysmon
+```
 
 ## Usage
 
@@ -74,7 +81,7 @@ See `media/themes/default.css` for the full list of BEM classes.
 | CPU (total) | os.cpus() delta | os.cpus() delta | os.cpus() delta |
 | CPU (per-core) | powermetrics* | os.cpus() | os.cpus() |
 | Memory | vm_stat + ps | /proc/meminfo + ps | os module + tasklist |
-| Disk | df + iostat | df + iostat | wmic (no I/O speed) |
+| Disk | df + iostat | df (no I/O speed) | wmic (no I/O speed) |
 | GPU | ioreg (Apple Silicon) | nvidia-smi | nvidia-smi |
 | Load Average | os.loadavg() | os.loadavg() | N/A |
 | Ollama | HTTP localhost:11434 | HTTP localhost:11434 | HTTP localhost:11434 |
